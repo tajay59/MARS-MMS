@@ -68,7 +68,7 @@ services:
   filer-sync:
     <<: *restart
     profiles: [backup]
-    image: chrislusf/seaweedfs:4.54
+    image: chrislusf/seaweedfs:4.56
     entrypoint: ["/usr/bin/weed"]
     command:
       - filer.sync
