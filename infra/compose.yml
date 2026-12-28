@@ -23,7 +23,7 @@ x-hardened: &hardened
 services:
   nginx:
     <<: *restart
-    image: nginx:1.31.9-alpine
+    image: nginx:1.31.11-alpine
     depends_on:
       seaweedfs:
         condition: service_started
@@ -49,7 +49,7 @@ services:
 
   mongo:
     <<: *restart
-    image: mongo:9.0.8
+    image: mongo:9.0.9
     entrypoint: ["/bin/bash", "/opt/mms/mongo-entrypoint.sh"]
     command: ["mongod", "--replSet", "rs0", "--bind_ip_all", "--keyFile", "/tmp/mongo-keyfile"]
     environment:
@@ -70,7 +70,7 @@ services:
 
   # One-shot: initiates rs0 and creates one user per service database (rule 1, TRD §15).
   mongo-init:
-    image: mongo:9.0.8
+    image: mongo:9.0.9
     depends_on:
       mongo:
         condition: service_healthy
@@ -104,7 +104,7 @@ services:
 
   kafka:
     <<: *restart
-    image: apache/kafka:4.3.1
+    image: apache/kafka:4.4.0
     environment:
       # KRaft combined mode, single node in v1 (TRD §8.1, R2).
       KAFKA_NODE_ID: 1
@@ -144,7 +144,7 @@ services:
   # service's SCRAM user and ACLs from kafka/users.yml. It shares the broker's network
   # namespace, which is what lets it reach the loopback-only LOCAL listener.
   kafka-init:
-    image: apache/kafka:4.3.1
+    image: apache/kafka:4.4.0
     depends_on:
       kafka:
         condition: service_healthy
@@ -168,7 +168,7 @@ services:
 
   seaweedfs:
     <<: *restart
-    image: chrislusf/seaweedfs:4.54
+    image: chrislusf/seaweedfs:4.59
     entrypoint: ["/bin/sh", "/opt/mms/seaweedfs-entrypoint.sh"]
     environment:
       APP_ORIGIN: https://${MMS_HOST}
@@ -186,7 +186,7 @@ services:
 
   # One-shot: creates the four private buckets (TRD §10.1).
   seaweedfs-init:
-    image: chrislusf/seaweedfs:4.54
+    image: chrislusf/seaweedfs:4.59
     depends_on:
       seaweedfs:
         condition: service_started
